@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Prompt',sans-serif}
+    body{display:flex;height:100vh;background:#f5f3fa;color:#4b0082}
+
+    /* Sidebar */
+    .sidebar{
+      width:220px;
+      background:#e9e4f7;
+      color:#6a0dad;
+      display:flex;
+      flex-direction:column;
+      border-right:1px solid #d3cce6;
+      transition:width .3s ease;
+    }
+    .sidebar.collapsed{width:70px;}
+
+    /* Sidebar header */
+    .sidebar-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:15px 20px;
+      border-bottom:1px solid #d3cce6;
+    }
+    .profile-container{position:relative;cursor:pointer;}
+    .profile-pic{width:40px;height:40px;border-radius:50%;object-fit:cover;}
+    .toggle-btn{border:none;background:transparent;color:#6a0dad;font-size:1.4em;cursor:pointer;}
+
+    /* ซ่อนโปรไฟล์เมื่อ sidebar ปิด */
+    .sidebar.collapsed .profile-container{display:none;}
+    .sidebar:not(.collapsed) .toggle-btn{display:block;} /* เปิดอยู่ → ซ่อนปุ่ม toggle */
+    .sidebar.collapsed .toggle-btn{display:block;}     /* ปิดอยู่ → โชว์ปุ่ม toggle */
+
+    /* Dropdown */
+    .dropdown{
+      position:absolute;top:60px;left:20px;
+      background:#fff;border:1px solid #d3cce6;border-radius:8px;
+      box-shadow:0 4px 10px rgba(0,0,0,0.1);
+      display:none;flex-direction:column;width:200px;z-index:100;
+    }
+    .dropdown.show{display:flex;}
+    .dropdown-header{padding:12px;background:#f0e9ff;border-bottom:1px solid #d3cce6;}
+    .dropdown-header h4{margin:0;font-size:14px;color:#4b0082;}
+    .dropdown-header p{margin:0;font-size:12px;color:#6a0dad;}
+    .dropdown a{padding:10px 15px;text-decoration:none;color:#4b0082;
+      display:flex;align-items:center;gap:8px;transition:background .2s;font-size:14px;}
+    .dropdown a:hover{background:#f0e9ff;}
+
+    /* Sidebar menu */
+    .sidebar ul{list-style:none;flex:1;padding:10px 0;}
+    .sidebar ul li{display:flex;align-items:center;gap:10px;
+      padding:15px 20px;cursor:pointer;border-radius:5px;transition:.2s;}
+    .sidebar ul li i{min-width:20px;text-align:center;}
+    .sidebar ul li:hover{background:#d8caff;}
+    .sidebar.collapsed ul li span{display:none;}
+
+    /* Main */
+    .main-content{flex:1;display:flex;flex-direction:column;}
+    header{background:#fff;padding:15px 20px;box-shadow:0 2px 4px rgba(0,0,0,.05);
+      display:flex;justify-content:space-between;align-items:center;}
+    main{flex:1;padding:20px;overflow-y:auto;}
+    main .card{background:#fff;padding:20px;border-radius:10px;
+      box-shadow:0 2px 6px rgba(0,0,0,.05);margin-bottom:20px;}
+    footer{background:#e9e4f7;padding:10px;text-align:center;border-top:1px solid #d3cce6;}
+    button{padding:8px 15px;border:none;background:#6a0dad;color:#fff;cursor:pointer;
+      border-radius:5px;transition:.2s;font-size:14px;}
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <!-- Profile -->
+      <div class="profile-container" onclick="toggleDropdown()">
+        <img src="/Images/profile.jpg" alt="Profile" class="profile-pic">
+        <div class="dropdown" id="dropdownMenu">
+          <div class="dropdown-header">
+            <h4>John Doe</h4>
+            <p>john.doe@example.com</p>
+          </div>
+          <a href="#"><i class="fas fa-user"></i> Profile</a>
+          <a href="#"><i class="fas fa-cog"></i> Settings</a>
+          <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+      </div>
+      <!-- Toggle -->
+      <button class="toggle-btn" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+    <ul>
+      <li onclick="navigate('dashboard')"><i class="fas fa-home"></i><span>Dashboard</span></li>
+      <li onclick="navigate('users')"><i class="fas fa-users"></i><span>Users</span></li>
+      <li onclick="navigate('settings')"><i class="fas fa-cog"></i><span>Settings</span></li>
+      <li onclick="navigate('reports')"><i class="fas fa-chart-bar"></i><span>Reports</span></li>
+    </ul>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <header>
+      <h1 id="page-title">Dashboard</h1>
+      <button onclick="logout()">Logout</button>
+    </header>
+
+    <main id="content">
+      <div class="card">
+        <h2>Welcome!</h2>
+        <p>This is your admin dashboard. Click the menu to navigate between sections.</p>
+      </div>
+    </main>
+
+    <footer>
+      &copy; 2025 My Admin Panel
+    </footer>
+  </div>
+
+  <script>
+    const sidebar = document.getElementById('sidebar');
+    const dropdown = document.getElementById('dropdownMenu');
+
+    function toggleSidebar() {
+      sidebar.classList.toggle('collapsed');
+      dropdown.classList.remove('show'); // ปิด dropdown ถ้าย่อ
+    }
+
+    function toggleDropdown() {
+      dropdown.classList.toggle('show');
+    }
+
+    function navigate(page) {
+      const title = document.getElementById('page-title');
+      const content = document.getElementById('content');
+      title.textContent = page.charAt(0).toUpperCase() + page.slice(1);
+      content.innerHTML = `
+        <div class="card">
+          <h2>${page.charAt(0).toUpperCase() + page.slice(1)}</h2>
+          <p>You are now in the ${page} page.</p>
+        </div>
+      `;
+    }
+
+    function logout() {
+      alert('Logging out...');
+    }
+
+    // ปิด dropdown ถ้าคลิกนอก
+    window.addEventListener('click', function(e) {
+      if (!e.target.closest('.profile-container')) {
+        dropdown.classList.remove('show');
+      }
+    });
+  </script>
+</body>
+</html>
