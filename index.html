@@ -29,15 +29,32 @@
       justify-content:space-between;
       padding:15px 20px;
       border-bottom:1px solid #d3cce6;
+      position:relative;
+      height:70px; /* fix height */
     }
     .profile-container{position:relative;cursor:pointer;}
     .profile-pic{width:40px;height:40px;border-radius:50%;object-fit:cover;}
-    .toggle-btn{border:none;background:transparent;color:#6a0dad;font-size:1.4em;cursor:pointer;}
+
+    /* ปุ่ม toggle */
+    .toggle-btn{
+      border:none;
+      background:transparent;
+      color:#6a0dad;
+      font-size:1.5em;
+      cursor:pointer;
+      display:none; /* ปิดอยู่ */
+    }
 
     /* ซ่อนโปรไฟล์เมื่อ sidebar ปิด */
     .sidebar.collapsed .profile-container{display:none;}
-    .sidebar:not(.collapsed) .toggle-btn{display:block;} /* เปิดอยู่ → ซ่อนปุ่ม toggle */
-    .sidebar.collapsed .toggle-btn{display:block;}     /* ปิดอยู่ → โชว์ปุ่ม toggle */
+    .sidebar:not(.collapsed) .toggle-btn{display:block;} /* เปิด → ซ่อน toggle */
+    .sidebar.collapsed .toggle-btn{
+      display:block;
+      position:absolute;
+      left:50%;
+      top:50%;
+      transform:translate(-50%,-50%);
+    }
 
     /* Dropdown */
     .dropdown{
